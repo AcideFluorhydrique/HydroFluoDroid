@@ -39,20 +39,31 @@ apps:
 
   - key: carrot
     repo: AcideFluorhydrique/carrot
+    fastlane: fastlane/metadata/android
+    metadata:
+      License: GPL-3.0-only
+      Categories: [Games]
 
   - key: geminiassist
     repo: AcideFluorhydrique/geminiAssist
+    fastlane: fastlane/metadata/android
+    metadata:
+      License: GPL-3.0-only
 
   - key: guandan
     host: codeberg
     repo: lanticy/guandan
+    fastlane: fastlane/metadata/android
     metadata:
       Categories: [Games]
 
   - key: voicememos
     repo: AcideFluorhydrique/voicememos
+    fastlane: fastlane/metadata/android
 
   - key: mapconquer
     repo: AcideFluorhydrique/mapconquer
+    fastlane: fastlane/metadata/android
     metadata:
+      License: GPL-3.0-only
       Categories: [Games]

@@ -205,8 +205,13 @@ def copy_fastlane(app, dest):
         cmd = ["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", "--quiet"]
         if app.get("fastlane_ref"):
             cmd += ["--branch", app["fastlane_ref"]]
-        subprocess.run(cmd + [f"{app['web']}/{app['repo']}.git", tmp], check=True)
-        subprocess.run(["git", "-C", tmp, "sparse-checkout", "set", path], check=True)
+        try:
+            subprocess.run(cmd + [f"{app['web']}/{app['repo']}.git", tmp], check=True)
+            subprocess.run(["git", "-C", tmp, "sparse-checkout", "set", path], check=True)
+        except subprocess.CalledProcessError as e:
+            # The listing is only missing its texts and images; the app stays.
+            warn(f"{app['key']}: cannot fetch {path} from {app['repo']}: {e}")
+            return
         src = os.path.join(tmp, path)
         if not os.path.isdir(src):
             warn(f"{app['key']}: no {path} in {app['repo']}")
