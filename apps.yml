@@ -41,7 +41,7 @@ apps:
     repo: AcideFluorhydrique/carrot
     fastlane: fastlane/metadata/android
     metadata:
-      License: GPL-3.0-only
+      License: GPL-3.0-or-later
       Categories: [Games]
 
   - key: geminiassist
@@ -55,15 +55,18 @@ apps:
     repo: lanticy/guandan
     fastlane: fastlane/metadata/android
     metadata:
+      License: GPL-3.0-or-later
       Categories: [Games]
 
   - key: voicememos
     repo: AcideFluorhydrique/voicememos
     fastlane: fastlane/metadata/android
+    metadata:
+      License: MIT
 
   - key: mapconquer
     repo: AcideFluorhydrique/mapconquer
     fastlane: fastlane/metadata/android
     metadata:
-      License: GPL-3.0-only
+      License: GPL-3.0-or-later
       Categories: [Games]
