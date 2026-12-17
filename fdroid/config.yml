@@ -1,0 +1,21 @@
+# fdroidserver configuration for HydroFluoDroid, published to GitHub Pages by
+# .github/workflows/publish.yml. Secrets are not stored here: each {env: ...}
+# value is read from the environment the workflow sets from GitHub secrets.
+
+repo_url: https://acidefluorhydrique.github.io/HydroFluoDroid/repo
+repo_name: HydroFluoDroid
+repo_description: >-
+  AcideFluorhydrique's apps, in one F-Droid repository. The APKs are those
+  published in each app's own releases. Source:
+  https://github.com/AcideFluorhydrique/HydroFluoDroid
+
+# Only the APKs the workflow puts in repo/ are offered; there is no archive.
+# How many versions of each app that is, is "keep" in apps.yml.
+archive_older: 0
+
+sdk_path: $ANDROID_HOME
+
+keystore: keystore.jks
+repo_keyalias: {env: FDROID_REPO_KEY_ALIAS}
+keystorepass: {env: FDROID_REPO_KEYSTORE_PASSWORD}
+keypass: {env: FDROID_REPO_KEY_PASSWORD}

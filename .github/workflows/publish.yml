@@ -1,0 +1,132 @@
+name: Publish F-Droid repository
+
+# Builds the HydroFluoDroid F-Droid repository from the releases of the apps
+# in apps.yml and publishes it to GitHub Pages at
+#   https://acidefluorhydrique.github.io/HydroFluoDroid/repo
+#
+# - On a push that changes the configuration, and on a manual run, it always
+#   publishes.
+# - On the schedule, and when an app's repository says it has released
+#   (repository_dispatch "app-released"), it publishes only if the APKs to
+#   offer differ from those already published.
+#
+# The APKs are never committed: they go to Pages as a deployment artifact, so
+# the repository stays small. See README.md for the one-time settings.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps.yml
+      - fdroid/**
+      - scripts/**
+      - .github/workflows/publish.yml
+  schedule:
+    - cron: '17 */6 * * *'
+  repository_dispatch:
+    types: [app-released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  FDROIDSERVER_VERSION: '2.4.5'
+  LIVE_INDEX: https://acidefluorhydrique.github.io/HydroFluoDroid/repo/index-v2.json
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.plan.outputs.changed }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install fdroidserver
+        run: pip install "fdroidserver==${FDROIDSERVER_VERSION}"
+
+      - name: Choose the APKs to offer
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = repository_dispatch ]; then
+            python3 scripts/collect.py plan --apps apps.yml --out plan.json --live "$LIVE_INDEX"
+          else
+            python3 scripts/collect.py plan --apps apps.yml --out plan.json
+          fi
+          cat plan.json
+
+      - name: Download the APKs
+        if: steps.plan.outputs.changed == 'true'
+        run: python3 scripts/collect.py fetch --apps apps.yml --plan plan.json --fdroid fdroid
+
+      - name: Generate the signed index
+        if: steps.plan.outputs.changed == 'true'
+        env:
+          FDROID_REPO_KEYSTORE_BASE64: ${{ secrets.FDROID_REPO_KEYSTORE_BASE64 }}
+          FDROID_REPO_KEY_ALIAS: ${{ secrets.FDROID_REPO_KEY_ALIAS }}
+          FDROID_REPO_KEYSTORE_PASSWORD: ${{ secrets.FDROID_REPO_KEYSTORE_PASSWORD }}
+          FDROID_REPO_KEY_PASSWORD: ${{ secrets.FDROID_REPO_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cd fdroid
+          if [ -z "$FDROID_REPO_KEYSTORE_BASE64" ]; then
+            echo "::error::The FDROID_REPO_KEYSTORE_BASE64 secret is not set. See README.md."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$FDROID_REPO_KEYSTORE_BASE64" | base64 -d > keystore.jks
+          chmod 600 config.yml
+          fdroid update --verbose
+          rm -f keystore.jks
+          ls -l repo
+
+      - name: Assemble the site
+        if: steps.plan.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          cp -r fdroid/repo site/repo
+          touch site/.nojekyll
+          # The site's root sends people to the repository's own page.
+          cat > site/index.html <<'EOF'
+          <!DOCTYPE html>
+          <meta charset="utf-8">
+          <title>HydroFluoDroid</title>
+          <meta http-equiv="refresh" content="0; url=repo/">
+          <a href="repo/">HydroFluoDroid F-Droid repository</a>
+          EOF
+          du -sh site
+
+      - name: Upload the site
+        if: steps.plan.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}repo/
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

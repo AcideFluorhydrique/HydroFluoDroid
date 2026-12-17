@@ -16,3 +16,14 @@ _site/
 # counterproductive to check this file into the repository.
 # Details at https://github.com/github/pages-gem/issues/768
 Gemfile.lock
+
+# Made by the workflow, or by running it locally.
+/fdroid/repo/
+/fdroid/archive/
+/fdroid/metadata/
+/fdroid/tmp/
+/fdroid/keystore.jks
+/fdroid/icon.png.tmp
+/plan.json
+/site/
+__pycache__/

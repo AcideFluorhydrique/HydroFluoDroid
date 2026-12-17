@@ -1,0 +1,58 @@
+# The apps HydroFluoDroid offers, and where their APKs come from.
+#
+# Each entry is read by scripts/collect.py. The APKs are downloaded from the
+# releases of the source repository; nothing is built here.
+#
+#   key        Short name, used in the downloaded file names. Letters, digits, -.
+#   host       github (default) or codeberg (any Forgejo/Gitea: set api too).
+#   repo       owner/name on that host.
+#   keep       How many of the newest releases to offer (default 1). Each one
+#              costs its APKs' size in Pages space; Pages allows 1 GB in all.
+#   include    Glob(s) an asset name must match (default "*.apk").
+#   exclude    Glob(s) of asset names to leave out (default none). Leave out a
+#              universal APK when the release also has per-ABI ones: both carry
+#              the same versionCode and F-Droid offers only one of them.
+#   prerelease Also take pre-releases (default false).
+#   tag_prefix Only releases whose tag starts with this (default any).
+#   max_mb     Skip an asset bigger than this, in MiB (default: max_mb below).
+#   metadata   Optional listing fields written to metadata/<appid>.yml:
+#              Name, Summary, Description, License, Categories, AuthorName,
+#              WebSite. SourceCode, IssueTracker and Changelog are filled in
+#              from repo unless given.
+#   fastlane   Optional path in the source repository to a fastlane folder
+#              (the one holding en-US/, zh-CN/...), copied as the listing's
+#              texts, icon and screenshots. fastlane_ref: branch, default HEAD.
+
+max_mb: 100
+
+apps:
+  - key: forkray
+    repo: AcideFluorhydrique/v2rayNG
+    keep: 1
+    include: "*-fdroid_*.apk"
+    exclude: "*universal*"
+    tag_prefix: v
+    fastlane: fastlane/metadata/android
+    metadata:
+      License: GPL-3.0-only
+      Categories: [Internet]
+
+  - key: carrot
+    repo: AcideFluorhydrique/carrot
+
+  - key: geminiassist
+    repo: AcideFluorhydrique/geminiAssist
+
+  - key: guandan
+    host: codeberg
+    repo: lanticy/guandan
+    metadata:
+      Categories: [Games]
+
+  - key: voicememos
+    repo: AcideFluorhydrique/voicememos
+
+  - key: mapconquer
+    repo: AcideFluorhydrique/mapconquer
+    metadata:
+      Categories: [Games]
