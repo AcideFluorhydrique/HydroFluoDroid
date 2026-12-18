@@ -70,3 +70,43 @@ apps:
     metadata:
       License: GPL-3.0-or-later
       Categories: [Games]
+
+  # Apps AcideFluorhydrique has contributed to. Their developers sign the
+  # release APKs, and F-Droid publishes those same APKs (reproducible builds),
+  # so users can update between the two repositories.
+  - key: findmyip
+    repo: maksimowiczm/find-my-ip
+    include: "find-my-ip-*.apk"
+    fastlane: metadata
+    metadata:
+      AuthorName: Mateusz Maksimowicz
+      License: GPL-3.0-or-later
+      Categories: [Connectivity, Internet, Network Analyzer]
+
+  - key: markleaf
+    repo: jeiel85/markleaf-android
+    include: "markleaf-v*.apk"
+    fastlane: fastlane/metadata/android
+    metadata:
+      AuthorName: Markleaf Team
+      License: Apache-2.0
+      Categories: [Note, Writing]
+
+  - key: rsaf
+    repo: chenxiaolong/RSAF
+    include: "RSAF-*-release.apk"
+    exclude: "*universal*"
+    fastlane: metadata
+    metadata:
+      AuthorName: Andrew Gunnerson
+      License: GPL-3.0-only
+      Categories: [Cloud Storage & File Sync, Internet]
+
+  - key: smokingtracker
+    repo: pintargasper/SmokingTracker
+    include: "smoking-tracker.v*.apk"
+    fastlane: fastlane/metadata/android
+    metadata:
+      AuthorName: Gašper Pintar
+      License: GPL-3.0-only
+      Categories: [Sports & Health]

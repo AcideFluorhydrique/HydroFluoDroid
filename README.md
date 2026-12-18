@@ -1,6 +1,6 @@
 # HydroFluoDroid
 
-一個 F-Droid 軟體源，收錄 AcideFluorhydrique 的 app。APK 直接取自各 app 自己的 release，
+一個 F-Droid 軟體源，收錄 AcideFluorhydrique 開發或參與過的 app。APK 直接取自各 app 自己的 release，
 這裡不重新編譯。
 
 軟體源地址：
