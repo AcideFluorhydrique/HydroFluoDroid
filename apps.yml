@@ -86,6 +86,7 @@ apps:
   - key: markleaf
     repo: jeiel85/markleaf-android
     include: "markleaf-v*.apk"
+    exclude: "*-sideload.apk"
     fastlane: fastlane/metadata/android
     metadata:
       AuthorName: Markleaf Team
