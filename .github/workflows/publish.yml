@@ -111,6 +111,10 @@ jobs:
           <meta http-equiv="refresh" content="0; url=repo/">
           <a href="repo/">HydroFluoDroid F-Droid repository</a>
           EOF
+          # Every file of the site with its SHA-256, for mirrors to copy it
+          # from here and check that they got this deployment whole.
+          (cd site && find . -type f ! -name files.txt -printf '%P\0' \
+            | LC_ALL=C sort -z | xargs -0 sha256sum > files.txt)
           du -sh site
 
       - name: Upload the site
@@ -130,3 +134,15 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v4
+
+  # The mirror checks for a new deployment every hour by itself. With the
+  # MIRROR_DISPATCH_TOKEN secret set, it is also told right away.
+  notify-mirror:
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.MIRROR_DISPATCH_TOKEN }}
+    steps:
+      - name: Tell the mirror
+        if: env.GH_TOKEN != ''
+        run: gh api repos/AcideFluorhydrique/HydroFluoDroid-repo/dispatches -f event_type=published
