@@ -14,6 +14,17 @@ repo_description: >-
 # How many versions of each app that is, is "keep" in apps.yml.
 archive_older: 0
 
+# Copies of the repository elsewhere, listed in the signed index so that
+# clients which have this repository switch to them by themselves when the
+# main address cannot be reached. fdroidserver appends "/repo" to each one.
+# A mirror needs no trust: clients accept an index only if it is signed with
+# this repository's key.
+mirrors:
+  # GitHub Pages of AcideFluorhydrique/HydroFluoDroid-repo, which copies this
+  # site every hour. A repository of its own, so that its custom domain does
+  # not redirect the main address. Behind Fastly, hence no countryCode.
+  - url: https://repo.arielx.is-a.dev/fdroid
+
 sdk_path: $ANDROID_HOME
 
 keystore: keystore.jks
