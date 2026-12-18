@@ -95,8 +95,8 @@ apps:
 
   - key: rsaf
     repo: chenxiaolong/RSAF
-    include: "RSAF-*-release.apk"
-    exclude: "*universal*"
+    # arm64-v8a only, as on F-Droid: each ABI's APK is about 70 MiB.
+    include: "RSAF-*-arm64-v8a-release.apk"
     fastlane: metadata
     metadata:
       AuthorName: Andrew Gunnerson
