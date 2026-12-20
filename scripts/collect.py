@@ -14,6 +14,7 @@
 """
 
 import argparse
+import calendar
 import fnmatch
 import hashlib
 import json
@@ -23,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -135,6 +137,8 @@ def plan(apps):
                     "url": asset["browser_download_url"],
                     "size": asset["size"],
                     "sha256": digest[7:] if digest.startswith("sha256:") else None,
+                    # When the release was published, as an ISO 8601 time.
+                    "date": r.get("published_at") or r.get("created_at"),
                 })
             if not picked:
                 continue
@@ -198,6 +202,30 @@ def download(item, dest):
         raise RuntimeError(f"{item['name']}: SHA-256 {h.hexdigest()} does not match {item['sha256']}")
 
 
+def set_release_date(item, dest):
+    """Give the file the time its release was published.
+
+    fdroid update --use-date-from-apk takes the date an APK was added from
+    its file's time; without it, every run would date every APK to the run.
+    """
+    date = item.get("date")
+    if not date:
+        return
+    try:
+        # "2026-12-17T15:49:00Z", or with an offset ("+08:00") on Forgejo.
+        stamp = date.replace("Z", "+00:00")
+        main, offset = stamp[:19], stamp[19:]
+        t = calendar.timegm(time.strptime(main, "%Y-%m-%dT%H:%M:%S"))
+        if offset and offset[0] in "+-":
+            sign = 1 if offset[0] == "+" else -1
+            hours, minutes = offset[1:].split(":")
+            t -= sign * (int(hours) * 3600 + int(minutes) * 60)
+    except ValueError:
+        warn(f"{item['app']}: cannot read the release date {date!r}")
+        return
+    os.utime(dest, (t, t))
+
+
 def copy_fastlane(app, dest):
     """Copy the fastlane folder of the source repository into dest."""
     path = app["fastlane"].strip("/")
@@ -236,6 +264,7 @@ def cmd_fetch(args):
         log(f"downloading {item['name']} ({item['size'] >> 20} MiB)")
         try:
             download(item, dest)
+            set_release_date(item, dest)
         except Exception as e:  # noqa: one bad asset must not stop the others
             warn(f"{item['app']}: {e}; left out")
             if os.path.exists(dest):

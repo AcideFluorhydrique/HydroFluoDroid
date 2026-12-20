@@ -92,7 +92,9 @@ jobs:
           umask 077
           printf '%s' "$FDROID_REPO_KEYSTORE_BASE64" | base64 -d > keystore.jks
           chmod 600 config.yml
-          fdroid update --verbose
+          # The dates come from the APK files' times, which collect.py sets
+          # to their releases' publication; otherwise each run redates them.
+          fdroid update --verbose --use-date-from-apk
           rm -f keystore.jks
           ls -l repo
 
